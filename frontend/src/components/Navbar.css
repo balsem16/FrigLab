@@ -1,0 +1,133 @@
+
+/* ========================================
+   FRIGLAB - NAVBAR
+======================================== */
+
+.navbar {
+  width: 100%;
+  min-height: 85px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 35px;
+  border-bottom: 1px solid #e9eee9;
+  box-sizing: border-box;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* PARTIE GAUCHE */
+.navbar-left h2 {
+  margin: 0;
+  color: #214d3b;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.navbar-left p {
+  margin: 5px 0 0;
+  color: #89958e;
+  font-size: 13px;
+}
+
+/* PARTIE DROITE */
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+/* NOTIFICATIONS */
+.notification-btn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: #f0f6f1;
+  cursor: pointer;
+  font-size: 18px;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notification-btn:hover {
+  background: #dcefe1;
+  transform: translateY(-2px);
+}
+
+/* PROFIL */
+.navbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-avatar {
+  width: 42px;
+  height: 42px;
+  background: #e3f0e6;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-info strong {
+  color: #294d3c;
+  font-size: 14px;
+}
+
+.profile-info span {
+  color: #89958e;
+  font-size: 12px;
+}
+
+/* TABLETTE */
+@media (max-width: 900px) {
+  .navbar {
+    padding: 0 20px;
+  }
+
+  .navbar-right {
+    gap: 15px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .navbar {
+    min-height: 75px;
+    padding: 0 15px;
+  }
+
+  .navbar-left h2 {
+    font-size: 16px;
+  }
+
+  .navbar-left p {
+    font-size: 11px;
+  }
+
+  .navbar-right {
+    gap: 10px;
+  }
+
+  .profile-info {
+    display: none;
+  }
+}
+
