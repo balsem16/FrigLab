@@ -1,0 +1,99 @@
+
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 84
+
+names:
+  0: almond
+  1: apple
+  2: asparagus
+  3: avocado
+  4: bakingpowder
+  5: bakingsoda
+  6: banana
+  7: bayleaves
+  8: beef
+  9: bellpepper
+  10: bread
+  11: broccoli
+  12: butter
+  13: cabbage
+  14: carrot
+  15: cauliflower
+  16: celery
+  17: cheese
+  18: chicken
+  19: chickenbreast
+  20: chilipepper
+  21: chocolate
+  22: cinnamon
+  23: corn
+  24: cream
+  25: cucumber
+  26: egg
+  27: eggplant
+  28: fish
+  29: flour
+  30: garlic
+  31: ginger
+  32: grapes
+  33: grated_cheese
+  34: greenonion
+  35: hotsauce
+  36: jam
+  37: ketchup
+  38: leek
+  39: lemon
+  40: lettuce
+  41: lime
+  42: mango
+  43: mayonaise
+  44: milk
+  45: mushrooms
+  46: mustard
+  47: nuts
+  48: oil
+  49: onion
+  50: orange
+  51: paprika
+  52: parsley
+  53: pasta
+  54: peach
+  55: peanutbutter
+  56: pear
+  57: peas
+  58: pecans
+  59: pineapple
+  60: plum
+  61: potato
+  62: quinoa
+  63: raddish
+  64: redwine
+  65: rice
+  66: rosemary
+  67: salmon
+  68: sausage
+  69: shrimp
+  70: soybeans
+  71: soysauce
+  72: spaghetti
+  73: spinach
+  74: strawberries
+  75: sugar
+  76: sweetpotato
+  77: tomato
+  78: tomato-ketchup
+  79: tomatosauce
+  80: tortillas
+  81: turnip
+  82: watermelon
+  83: yogurt
+
+roboflow:
+  workspace: whats-in-my-fridge
+  project: whatsinyourfridge
+  version: 5
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/whats-in-my-fridge/whatsinyourfridge/dataset/5

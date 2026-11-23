@@ -1,0 +1,4 @@
+﻿Split,Images,Fichiers labels,Images sans label,Labels sans image,Labels vides,Annotations valides,Lignes invalides,Class IDs invalides,Bounding boxes invalides
+train,4988,4988,0,0,929,14426,0,0,0
+valid,1405,1405,0,0,245,4020,0,0,0
+test,708,708,0,0,137,1921,0,0,0

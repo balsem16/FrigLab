@@ -32,49 +32,24 @@ function getIngredientEmoji(name = "") {
   const value = name.toLowerCase();
 
   const emojis = {
-    tomato: "🍅",
-    tomate: "🍅",
-    carrot: "🥕",
-    carotte: "🥕",
-    milk: "🥛",
-    lait: "🥛",
-    cheese: "🧀",
-    fromage: "🧀",
-    apple: "🍎",
-    pomme: "🍎",
-    banana: "🍌",
-    banane: "🍌",
-    potato: "🥔",
-    onion: "🧅",
-    oignon: "🧅",
-    lettuce: "🥬",
-    salade: "🥬",
-    broccoli: "🥦",
-    chicken: "🍗",
-    poulet: "🍗",
-    fish: "🐟",
-    poisson: "🐟",
-    egg: "🥚",
-    oeuf: "🥚",
-    bread: "🍞",
-    pain: "🍞",
-    rice: "🍚",
-    riz: "🍚",
-    orange: "🍊",
-    lemon: "🍋",
-    citron: "🍋",
-    pepper: "🫑",
-    poivron: "🫑",
-    garlic: "🧄",
-    ail: "🧄",
-    cucumber: "🥒",
-    concombre: "🥒",
-    strawberry: "🍓",
-    fraise: "🍓",
-    avocado: "🥑",
-    avocat: "🥑",
-    meat: "🥩",
-    viande: "🥩",
+    tomato: "🍅", tomate: "🍅",
+    carrot: "🥕", carotte: "🥕",
+    milk: "🥛", lait: "🥛",
+    cheese: "🧀", fromage: "🧀",
+    apple: "🍎", pomme: "🍎",
+    banana: "🍌", banane: "🍌",
+    potato: "🥔", onion: "🧅", oignon: "🧅",
+    lettuce: "🥬", salade: "🥬",
+    broccoli: "🥦", chicken: "🍗", poulet: "🍗",
+    fish: "🐟", poisson: "🐟", egg: "🥚", oeuf: "🥚",
+    bread: "🍞", pain: "🍞", rice: "🍚", riz: "🍚",
+    orange: "🍊", lemon: "🍋", citron: "🍋",
+    pepper: "🫑", poivron: "🫑",
+    garlic: "🧄", ail: "🧄",
+    cucumber: "🥒", concombre: "🥒",
+    strawberry: "🍓", fraise: "🍓",
+    avocado: "🥑", avocat: "🥑",
+    meat: "🥩", viande: "🥩",
   };
 
   const match = Object.keys(emojis).find((key) =>
@@ -100,6 +75,45 @@ function getFreshness(item) {
     item.fraicheur ||
     null
   );
+}
+
+// Proposition automatique de catégorie à partir du nom détecté
+function getIngredientCategory(name = "") {
+  const value = name.toLowerCase().trim();
+
+  const categories = {
+    fruits: [
+      "apple", "grapes", "banana", "lemon", "lime",
+      "mango", "orange", "peach", "pear", "pineapple",
+      "plum", "strawberries", "watermelon",
+    ],
+    vegetables: [
+      "asparagus", "avocado", "bellpepper", "broccoli",
+      "cabbage", "carrot", "cauliflower", "celery",
+      "chilipepper", "corn", "cucumber", "eggplant",
+      "garlic", "ginger", "greenonion", "leek",
+      "lettuce", "mushrooms", "onion", "parsley",
+      "peas", "potato", "raddish", "spinach",
+      "sweetpotato", "tomato", "turnip",
+    ],
+    dairy: [
+      "butter", "cheese", "cream", "milk", "yogurt",
+    ],
+    meat: [
+      "beef", "chicken", "chickenbreast", "sausage",
+    ],
+    fish: ["fish", "salmon", "shrimp"],
+    grains: [
+      "bread", "flour", "pasta", "rice", "spaghetti",
+      "quinoa", "tortillas",
+    ],
+  };
+
+  for (const [category, names] of Object.entries(categories)) {
+    if (names.includes(value)) return category;
+  }
+
+  return "other";
 }
 
 function Ingredients() {
@@ -134,6 +148,11 @@ function Ingredients() {
   const [photoPreview, setPhotoPreview] = useState("");
   const fileInputRef = useRef(null);
 
+  // Détection IA
+  const [detectedIngredients, setDetectedIngredients] = useState([]);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
   // Authentification
   const getAuthConfig = useCallback(() => {
     const token = localStorage.getItem("access");
@@ -158,11 +177,16 @@ function Ingredients() {
     navigate("/login", { replace: true });
   }, [navigate]);
 
+  // Notifications
+  const showNotice = (text, type = "success") => {
+    setMessage(text);
+    setMessageType(type);
+  };
+
   // Chargement des ingrédients
   const getIngredients = useCallback(async () => {
     try {
       const config = getAuthConfig();
-
       if (!config) return;
 
       const response = await api.get("ingredients/", config);
@@ -182,10 +206,10 @@ function Ingredients() {
       if (error.response?.status === 401) {
         handleUnauthorized();
       } else {
-        setMessage(
-          "Impossible de charger les ingrédients. Veuillez réessayer."
+        showNotice(
+          "Impossible de charger les ingrédients. Veuillez réessayer.",
+          "error"
         );
-        setMessageType("error");
       }
     } finally {
       setPageLoading(false);
@@ -196,7 +220,6 @@ function Ingredients() {
   const getHistory = useCallback(async () => {
     try {
       const config = getAuthConfig();
-
       if (!config) return;
 
       const response = await api.get(
@@ -227,12 +250,6 @@ function Ingredients() {
     getIngredients();
     getHistory();
   }, [getIngredients, getHistory]);
-
-  // Notifications
-  const showNotice = (text, type = "success") => {
-    setMessage(text);
-    setMessageType(type);
-  };
 
   // Réinitialisation du formulaire
   const resetForm = () => {
@@ -295,7 +312,6 @@ function Ingredients() {
     }
 
     const config = getAuthConfig();
-
     if (!config) return;
 
     const isEditing = editingId !== null;
@@ -377,15 +393,12 @@ function Ingredients() {
     if (!confirmed) return;
 
     const config = getAuthConfig();
-
     if (!config) return;
 
     try {
       await api.delete(`ingredients/${id}/`, config);
 
-      if (editingId === id) {
-        resetForm();
-      }
+      if (editingId === id) resetForm();
 
       await Promise.all([
         getIngredients(),
@@ -412,7 +425,7 @@ function Ingredients() {
     }
   };
 
-  // Scanner photo
+  // Sélection de la photo
   const handlePhotoChange = (event) => {
     const file = event.target.files?.[0];
 
@@ -426,46 +439,229 @@ function Ingredients() {
       return;
     }
 
-    if (photoPreview) {
-      URL.revokeObjectURL(photoPreview);
-    }
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
 
     setSelectedPhoto(file);
     setPhotoPreview(URL.createObjectURL(file));
+    setDetectedIngredients([]);
     setMessage("");
   };
 
   const clearPhoto = () => {
-    if (photoPreview) {
-      URL.revokeObjectURL(photoPreview);
-    }
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
 
     setSelectedPhoto(null);
     setPhotoPreview("");
+    setDetectedIngredients([]);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
   };
 
-  // À connecter au service IA ultérieurement
-  const handlePhotoAnalyze = () => {
-    if (!selectedPhoto) return;
+  // Détection des ingrédients avec l'IA
+  const handlePhotoAnalyze = async () => {
+    if (!selectedPhoto) {
+      showNotice("Veuillez sélectionner une photo.", "error");
+      return;
+    }
 
-    showNotice(
-      "La photo est prête. La détection automatique nécessite encore la connexion du service IA et de son endpoint backend.",
-      "error"
+    const config = getAuthConfig();
+    if (!config) return;
+
+    const formData = new FormData();
+    formData.append("image", selectedPhoto);
+
+    setAnalyzing(true);
+    setDetectedIngredients([]);
+    setMessage("");
+
+    try {
+      const response = await api.post(
+        "ingredients/detect/",
+        formData,
+        {
+          ...config,
+          headers: {
+            ...config.headers,
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      const detections = response.data?.detections || [];
+
+      const formattedDetections = detections.map((item, index) => ({
+        localId: `${Date.now()}-${index}`,
+        name: item.name || "",
+        category: getIngredientCategory(item.name),
+        quantity: 1,
+        unit: "pieces",
+        confidence_score: item.confidence_score ?? null,
+      }));
+
+      setDetectedIngredients(formattedDetections);
+
+      if (formattedDetections.length === 0) {
+        showNotice(
+          "Aucun ingrédient détecté. Essayez une autre photo.",
+          "error"
+        );
+      } else {
+        showNotice(
+          `${formattedDetections.length} ingrédient(s) détecté(s). Vérifiez les résultats avant de les enregistrer.`
+        );
+      }
+    } catch (error) {
+      console.error(
+        "AI DETECTION ERROR:",
+        error.response?.data || error.message
+      );
+
+      if (error.response?.status === 401) {
+        handleUnauthorized();
+      } else {
+        showNotice(
+          error.response?.data?.error ||
+          "Une erreur est survenue pendant la détection.",
+          "error"
+        );
+      }
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  // Modifier un ingrédient détecté
+  const updateDetectedIngredient = (index, field, value) => {
+    setDetectedIngredients((previous) =>
+      previous.map((item, i) =>
+        i === index
+          ? {
+              ...item,
+              [field]: value,
+              ...(field === "name" && {
+                category: getIngredientCategory(value),
+              }),
+            }
+          : item
+      )
     );
+  };
+
+  // Supprimer un résultat détecté
+  const removeDetectedIngredient = (index) => {
+    setDetectedIngredients((previous) =>
+      previous.filter((_, i) => i !== index)
+    );
+  };
+
+  // Ajouter manuellement un résultat
+  const addDetectedIngredient = () => {
+    setDetectedIngredients((previous) => [
+      ...previous,
+      {
+        localId: `${Date.now()}-${previous.length}`,
+        name: "",
+        category: "other",
+        quantity: 1,
+        unit: "pieces",
+        confidence_score: null,
+      },
+    ]);
+  };
+
+  // Confirmer et sauvegarder les ingrédients détectés
+  const handleConfirmDetections = async () => {
+    if (detectedIngredients.length === 0) {
+      showNotice("Aucun ingrédient à enregistrer.", "error");
+      return;
+    }
+
+    const invalidIngredient = detectedIngredients.some(
+      (item) =>
+        !item.name.trim() ||
+        !Number.isFinite(Number(item.quantity)) ||
+        Number(item.quantity) <= 0
+    );
+
+    if (invalidIngredient) {
+      showNotice(
+        "Vérifiez les noms et les quantités des ingrédients.",
+        "error"
+      );
+      return;
+    }
+
+    const config = getAuthConfig();
+    if (!config) return;
+
+    const payload = {
+      ingredients: detectedIngredients.map((item) => ({
+        name: item.name.trim(),
+        category: item.category,
+        quantity: Number(item.quantity),
+        unit: item.unit,
+        confidence_score: item.confidence_score,
+      })),
+    };
+
+    setConfirming(true);
+
+    try {
+      const response = await api.post(
+        "ingredients/confirm-detections/",
+        payload,
+        config
+      );
+
+      await Promise.all([
+        getIngredients(),
+        getHistory(),
+      ]);
+
+      setDetectedIngredients([]);
+
+      showNotice(
+        response.data?.message ||
+        "Les ingrédients ont été enregistrés avec succès."
+      );
+    } catch (error) {
+      console.error(
+        "CONFIRM DETECTIONS ERROR:",
+        error.response?.data || error.message
+      );
+
+      if (error.response?.status === 401) {
+        handleUnauthorized();
+      } else {
+        const details = error.response?.data;
+        const detailMessage =
+          details && typeof details === "object"
+            ? Object.entries(details)
+                .map(([key, value]) =>
+                  `${key}: ${
+                    Array.isArray(value)
+                      ? value.join(", ")
+                      : String(value)
+                  }`
+                )
+                .join(" · ")
+            : "Impossible d'enregistrer les ingrédients détectés.";
+
+        showNotice(detailMessage, "error");
+      }
+    } finally {
+      setConfirming(false);
+    }
   };
 
   // Gestion des dates de péremption
   const getDaysUntilExpiry = (item) => {
     const date = getExpiryDate(item);
-
     if (!date) return null;
 
     const expiration = new Date(`${date}T00:00:00`);
-
     if (Number.isNaN(expiration.getTime())) return null;
 
     const today = new Date();
@@ -518,7 +714,6 @@ function Ingredients() {
       if (sortBy === "expiration") {
         const dateA = getExpiryDate(a) || "9999-12-31";
         const dateB = getExpiryDate(b) || "9999-12-31";
-
         return dateA.localeCompare(dateB);
       }
 
@@ -531,12 +726,10 @@ function Ingredients() {
     setSortBy("name");
   };
 
-  // Nettoyage de l'URL temporaire
+  // Nettoyage des URLs temporaires
   useEffect(() => {
     return () => {
-      if (photoPreview) {
-        URL.revokeObjectURL(photoPreview);
-      }
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
     };
   }, [photoPreview]);
 
@@ -624,61 +817,38 @@ function Ingredients() {
           </section>
 
           {/* Statistiques */}
-          <section
-            className="ingredients-stats"
-            aria-label="Statistiques"
-          >
+          <section className="ingredients-stats" aria-label="Statistiques">
             <article className="stat-card">
               <div className="stat-icon stat-icon-green">▤</div>
-
               <div className="stat-copy">
-                <span className="stat-label">
-                  Total des ingrédients
-                </span>
-
+                <span className="stat-label">Total des ingrédients</span>
                 <strong>{ingredients.length}</strong>
-
                 <small>Produits enregistrés</small>
               </div>
-
               <span className="stat-card-index">01</span>
             </article>
 
             <article className="stat-card">
               <div className="stat-icon stat-icon-amber">◷</div>
-
               <div className="stat-copy">
-                <span className="stat-label">
-                  Bientôt périmés
-                </span>
-
-                <strong>
-                  {expiryAvailable ? nearExpiryCount : "—"}
-                </strong>
-
+                <span className="stat-label">Bientôt périmés</span>
+                <strong>{expiryAvailable ? nearExpiryCount : "—"}</strong>
                 <small>
                   {expiryAvailable
                     ? "Dans les 3 prochains jours"
                     : "Date non renseignée"}
                 </small>
               </div>
-
               <span className="stat-card-index">02</span>
             </article>
 
             <article className="stat-card">
               <div className="stat-icon stat-icon-blue">✦</div>
-
               <div className="stat-copy">
-                <span className="stat-label">
-                  Produits périmés
-                </span>
-
+                <span className="stat-label">Produits périmés</span>
                 <strong>{expiredCount}</strong>
-
                 <small>À vérifier dans votre stock</small>
               </div>
-
               <span className="stat-card-index">03</span>
             </article>
           </section>
@@ -703,7 +873,7 @@ function Ingredients() {
 
               <ul className="scanner-steps">
                 <li><span>1</span> Choisir une photo</li>
-                <li><span>2</span> Prévisualiser l'image</li>
+                <li><span>2</span> Analyser l'image avec l'IA</li>
                 <li><span>3</span> Vérifier les ingrédients détectés</li>
               </ul>
 
@@ -721,6 +891,7 @@ function Ingredients() {
                   type="button"
                   className="scanner-select-button"
                   onClick={() => fileInputRef.current?.click()}
+                  disabled={analyzing || confirming}
                 >
                   {selectedPhoto
                     ? "Changer la photo"
@@ -732,8 +903,11 @@ function Ingredients() {
                     type="button"
                     className="scanner-analyze-button"
                     onClick={handlePhotoAnalyze}
+                    disabled={analyzing || confirming}
                   >
-                    Confirmer la photo
+                    {analyzing
+                      ? "Analyse en cours..."
+                      : "Analyser la photo"}
                   </button>
                 )}
               </div>
@@ -760,6 +934,7 @@ function Ingredients() {
                     className="remove-photo-button"
                     onClick={clearPhoto}
                     aria-label="Retirer la photo"
+                    disabled={analyzing || confirming}
                   >
                     ×
                   </button>
@@ -806,6 +981,163 @@ function Ingredients() {
             </div>
           )}
 
+          {/* Résultats de détection IA */}
+          {detectedIngredients.length > 0 && (
+            <section className="inventory-panel ai-results-panel">
+              <div className="inventory-heading">
+                <div>
+                  <span className="section-kicker">
+                    RÉSULTATS DE L'INTELLIGENCE ARTIFICIELLE
+                  </span>
+
+                  <h2>
+                    Ingrédients détectés{" "}
+                    <span className="inventory-count">
+                      {detectedIngredients.length}
+                    </span>
+                  </h2>
+
+                  <p>
+                    Vérifiez et corrigez les résultats avant de les
+                    enregistrer dans votre inventaire.
+                  </p>
+                </div>
+              </div>
+
+              <div className="ai-detection-list">
+                {detectedIngredients.map((item, index) => (
+                  <article
+                    className="ai-detection-item"
+                    key={item.localId}
+                  >
+                    <span className="table-food-icon">
+                      {getIngredientEmoji(item.name)}
+                    </span>
+
+                    <div className="ai-detection-fields">
+                      <div className="ingredient-field">
+                        <label>Nom</label>
+                        <input
+                          type="text"
+                          value={item.name}
+                          onChange={(event) =>
+                            updateDetectedIngredient(
+                              index,
+                              "name",
+                              event.target.value
+                            )
+                          }
+                          placeholder="Nom de l'ingrédient"
+                        />
+                      </div>
+
+                      <div className="ingredient-field">
+                        <label>Catégorie</label>
+                        <select
+                          value={item.category}
+                          onChange={(event) =>
+                            updateDetectedIngredient(
+                              index,
+                              "category",
+                              event.target.value
+                            )
+                          }
+                        >
+                          {Object.entries(CATEGORY_LABELS).map(
+                            ([value, label]) => (
+                              <option key={value} value={value}>
+                                {label}
+                              </option>
+                            )
+                          )}
+                        </select>
+                      </div>
+
+                      <div className="ingredient-field">
+                        <label>Quantité</label>
+                        <input
+                          type="number"
+                          min="0.1"
+                          step="0.1"
+                          value={item.quantity}
+                          onChange={(event) =>
+                            updateDetectedIngredient(
+                              index,
+                              "quantity",
+                              event.target.value
+                            )
+                          }
+                        />
+                      </div>
+
+                      <div className="ingredient-field">
+                        <label>Unité</label>
+                        <select
+                          value={item.unit}
+                          onChange={(event) =>
+                            updateDetectedIngredient(
+                              index,
+                              "unit",
+                              event.target.value
+                            )
+                          }
+                        >
+                          <option value="pieces">Pièce(s)</option>
+                          <option value="kg">Kilogramme (kg)</option>
+                          <option value="g">Gramme (g)</option>
+                          <option value="L">Litre (L)</option>
+                          <option value="ml">Millilitre (ml)</option>
+                          <option value="pack">Paquet</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="ai-confidence">
+                      <span>Confiance IA</span>
+                      <strong>
+                        {item.confidence_score !== null
+                          ? `${item.confidence_score}%`
+                          : "Ajout manuel"}
+                      </strong>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="delete-action"
+                      onClick={() => removeDetectedIngredient(index)}
+                      aria-label={`Supprimer ${item.name}`}
+                      title="Supprimer"
+                    >
+                      ×
+                    </button>
+                  </article>
+                ))}
+              </div>
+
+              <div className="ai-results-actions">
+                <button
+                  type="button"
+                  className="scanner-select-button"
+                  onClick={addDetectedIngredient}
+                  disabled={confirming}
+                >
+                  ＋ Ajouter un ingrédient
+                </button>
+
+                <button
+                  type="button"
+                  className="save-ingredient-button"
+                  onClick={handleConfirmDetections}
+                  disabled={confirming || detectedIngredients.length === 0}
+                >
+                  {confirming
+                    ? "Enregistrement..."
+                    : "Confirmer et ajouter à mon inventaire"}
+                </button>
+              </div>
+            </section>
+          )}
+
           {/* Formulaire modal */}
           {showForm && (
             <div
@@ -843,9 +1175,7 @@ function Ingredients() {
                           : "Ajouter un ingrédient"}
                       </h2>
 
-                      <p>
-                        Complétez les informations ci-dessous.
-                      </p>
+                      <p>Complétez les informations ci-dessous.</p>
                     </div>
                   </div>
 
@@ -871,24 +1201,18 @@ function Ingredients() {
                     <label htmlFor="ingredient-name">
                       Nom du produit
                     </label>
-
                     <input
                       id="ingredient-name"
                       type="text"
                       placeholder="Ex. : Tomates, lait, farine..."
                       value={name}
-                      onChange={(event) =>
-                        setName(event.target.value)
-                      }
+                      onChange={(event) => setName(event.target.value)}
                       required
                     />
                   </div>
 
                   <div className="ingredient-field">
-                    <label htmlFor="ingredient-quantity">
-                      Quantité
-                    </label>
-
+                    <label htmlFor="ingredient-quantity">Quantité</label>
                     <input
                       id="ingredient-quantity"
                       type="number"
@@ -906,13 +1230,10 @@ function Ingredients() {
                     <label htmlFor="ingredient-unit">
                       Unité de mesure
                     </label>
-
                     <select
                       id="ingredient-unit"
                       value={unit}
-                      onChange={(event) =>
-                        setUnit(event.target.value)
-                      }
+                      onChange={(event) => setUnit(event.target.value)}
                     >
                       <option value="">Sélectionner une unité</option>
                       <option value="kg">Kilogramme (kg)</option>
@@ -925,10 +1246,7 @@ function Ingredients() {
                   </div>
 
                   <div className="ingredient-field">
-                    <label htmlFor="ingredient-category">
-                      Catégorie
-                    </label>
-
+                    <label htmlFor="ingredient-category">Catégorie</label>
                     <select
                       id="ingredient-category"
                       value={category}
@@ -936,13 +1254,13 @@ function Ingredients() {
                         setCategory(event.target.value)
                       }
                     >
-                      <option value="fruits">Fruits</option>
-                      <option value="vegetables">Légumes</option>
-                      <option value="dairy">Produits laitiers</option>
-                      <option value="meat">Viandes</option>
-                      <option value="fish">Poissons</option>
-                      <option value="grains">Céréales</option>
-                      <option value="other">Autres</option>
+                      {Object.entries(CATEGORY_LABELS).map(
+                        ([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        )
+                      )}
                     </select>
                   </div>
 
@@ -950,7 +1268,6 @@ function Ingredients() {
                     <label htmlFor="ingredient-expiration">
                       Date de péremption
                     </label>
-
                     <input
                       id="ingredient-expiration"
                       type="date"
@@ -962,10 +1279,7 @@ function Ingredients() {
                   </div>
 
                   <div className="ingredient-field">
-                    <label htmlFor="ingredient-freshness">
-                      Fraîcheur
-                    </label>
-
+                    <label htmlFor="ingredient-freshness">Fraîcheur</label>
                     <select
                       id="ingredient-freshness"
                       value={freshness}
@@ -1014,9 +1328,7 @@ function Ingredients() {
           <section className="inventory-panel">
             <div className="inventory-heading">
               <div>
-                <span className="section-kicker">
-                  GESTION DU STOCK
-                </span>
+                <span className="section-kicker">GESTION DU STOCK</span>
 
                 <h2>
                   Votre inventaire{" "}
@@ -1038,9 +1350,7 @@ function Ingredients() {
                     type="search"
                     placeholder="Rechercher un produit..."
                     value={search}
-                    onChange={(event) =>
-                      setSearch(event.target.value)
-                    }
+                    onChange={(event) => setSearch(event.target.value)}
                     aria-label="Rechercher un ingrédient"
                   />
 
@@ -1064,20 +1374,18 @@ function Ingredients() {
                     aria-label="Filtrer par catégorie"
                   >
                     <option value="all">Toutes les catégories</option>
-                    <option value="fruits">Fruits</option>
-                    <option value="vegetables">Légumes</option>
-                    <option value="dairy">Produits laitiers</option>
-                    <option value="meat">Viandes</option>
-                    <option value="fish">Poissons</option>
-                    <option value="grains">Céréales</option>
-                    <option value="other">Autres</option>
+                    {Object.entries(CATEGORY_LABELS).map(
+                      ([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      )
+                    )}
                   </select>
 
                   <select
                     value={sortBy}
-                    onChange={(event) =>
-                      setSortBy(event.target.value)
-                    }
+                    onChange={(event) => setSortBy(event.target.value)}
                     aria-label="Trier les ingrédients"
                   >
                     <option value="name">Trier par nom</option>
@@ -1164,10 +1472,7 @@ function Ingredients() {
                     {filteredIngredients.map((ingredient) => {
                       const ingredientFreshness =
                         getFreshness(ingredient);
-
-                      const expiryDate =
-                        getExpiryDate(ingredient);
-
+                      const expiryDate = getExpiryDate(ingredient);
                       const expired = isExpired(ingredient);
                       const nearExpiry = isNearExpiry(ingredient);
 
@@ -1178,7 +1483,6 @@ function Ingredients() {
                               <span className="table-food-icon">
                                 {getIngredientEmoji(ingredient.name)}
                               </span>
-
                               <span className="table-product-name">
                                 {ingredient.name}
                               </span>
@@ -1187,8 +1491,7 @@ function Ingredients() {
 
                           <td>
                             <span className="ingredient-category">
-                              {CATEGORY_LABELS[ingredient.category] ||
-                                "Autres"}
+                              {CATEGORY_LABELS[ingredient.category] || "Autres"}
                             </span>
                           </td>
 
@@ -1228,7 +1531,6 @@ function Ingredients() {
                                   : nearExpiry
                                     ? "Bientôt · "
                                     : ""}
-
                                 {new Date(
                                   `${expiryDate}T00:00:00`
                                 ).toLocaleDateString("fr-FR")}
@@ -1255,9 +1557,7 @@ function Ingredients() {
                               <button
                                 type="button"
                                 className="delete-action"
-                                onClick={() =>
-                                  handleDelete(ingredient.id)
-                                }
+                                onClick={() => handleDelete(ingredient.id)}
                                 title="Supprimer"
                                 aria-label={`Supprimer ${ingredient.name}`}
                               >
@@ -1277,10 +1577,7 @@ function Ingredients() {
               <span>
                 <i /> Données synchronisées avec votre espace FrigLab
               </span>
-
-              <span>
-                {ingredients.length} produit(s) au total
-              </span>
+              <span>{ingredients.length} produit(s) au total</span>
             </div>
           </section>
 
@@ -1314,7 +1611,6 @@ function Ingredients() {
 
                     <div>
                       <strong>{item.ingredient_name}</strong>
-
                       <p>
                         {ACTION_LABELS[item.action] || item.action}
                       </p>
@@ -1325,9 +1621,7 @@ function Ingredients() {
                     </div>
 
                     <time dateTime={item.created_at}>
-                      {new Date(item.created_at).toLocaleString(
-                        "fr-FR"
-                      )}
+                      {new Date(item.created_at).toLocaleString("fr-FR")}
                     </time>
                   </article>
                 ))}
@@ -1335,9 +1629,7 @@ function Ingredients() {
             ) : (
               <div className="history-empty">
                 <span>🕘</span>
-
                 <h3>Aucune activité enregistrée</h3>
-
                 <p>
                   Les ajouts, modifications et suppressions
                   apparaîtront ici.
@@ -1358,6 +1650,7 @@ function Ingredients() {
 }
 
 export default Ingredients;
+
 
 
 

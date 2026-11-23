@@ -1,0 +1,85 @@
+﻿Classe,Train objets,Valid objets,Test objets,Total objets,Train images,Valid images,Test images,Total images,Niveau de données
+lime,7,0,0,7,5,0,0,5,Très faible
+tomato-ketchup,7,2,0,9,7,1,0,8,Très faible
+bayleaves,8,2,1,11,8,2,1,11,Très faible
+cinnamon,9,3,0,12,9,3,0,12,Très faible
+strawberries,11,2,1,14,11,2,1,14,Très faible
+celery,10,3,2,15,7,3,2,12,Très faible
+rosemary,11,2,2,15,9,2,2,13,Très faible
+hotsauce,11,6,1,18,8,5,1,14,Très faible
+quinoa,12,5,1,18,12,5,1,18,Très faible
+bakingsoda,13,5,1,19,12,5,1,18,Très faible
+ketchup,13,5,1,19,9,4,1,14,Très faible
+pecans,12,5,2,19,12,5,2,19,Très faible
+parsley,16,3,3,22,15,3,3,21,Très faible
+mustard,14,8,3,25,10,5,2,17,Très faible
+greenonion,19,6,2,27,9,3,2,14,Très faible
+mushrooms,22,2,3,27,22,2,3,27,Très faible
+bakingpowder,20,9,2,31,18,9,2,29,Très faible
+grapes,19,9,3,31,19,9,3,31,Très faible
+plum,27,5,0,32,11,2,0,13,Très faible
+peanutbutter,30,4,1,35,14,4,1,19,Très faible
+paprika,26,7,3,36,25,7,3,35,Très faible
+eggplant,32,6,7,45,15,4,7,26,Très faible
+chickenbreast,27,14,6,47,22,7,3,32,Très faible
+salmon,33,12,2,47,13,5,1,19,Très faible
+redwine,41,8,0,49,16,3,0,19,Très faible
+sugar,38,4,7,49,26,2,4,32,Très faible
+ginger,36,10,7,53,30,9,7,46,Faible
+fish,48,6,4,58,36,6,4,46,Faible
+lettuce,37,10,13,60,32,9,12,53,Faible
+peach,48,7,7,62,27,4,3,34,Faible
+cabbage,46,9,11,66,29,7,9,45,Faible
+cauliflower,56,7,6,69,41,7,4,52,Faible
+chicken,59,6,5,70,45,6,5,56,Faible
+raddish,53,15,7,75,44,10,6,60,Faible
+soybeans,62,10,6,78,58,9,6,73,Faible
+beef,67,7,6,80,46,6,6,58,Faible
+peas,61,15,4,80,55,12,4,71,Faible
+chocolate,53,18,10,81,23,8,4,35,Faible
+leek,57,16,12,85,55,14,10,79,Faible
+flour,66,18,6,90,59,13,6,78,Faible
+potato,67,12,11,90,61,11,8,80,Faible
+sweetpotato,56,17,17,90,52,14,11,77,Faible
+turnip,65,22,6,93,62,22,5,89,Faible
+nuts,73,24,15,112,54,18,13,85,Moyenne
+spaghetti,68,26,20,114,32,12,8,52,Moyenne
+watermelon,82,22,10,114,65,14,5,84,Moyenne
+rice,85,23,10,118,54,18,7,79,Moyenne
+asparagus,80,29,15,124,80,29,15,124,Moyenne
+chilipepper,82,25,18,125,35,13,7,55,Moyenne
+spinach,99,22,10,131,92,20,10,122,Moyenne
+tortillas,109,20,13,142,109,20,13,142,Moyenne
+oil,89,45,15,149,44,20,10,74,Moyenne
+mango,118,40,8,166,87,32,8,127,Moyenne
+pasta,124,26,18,168,63,13,7,83,Moyenne
+soysauce,116,39,14,169,93,27,14,134,Moyenne
+cream,134,33,10,177,123,31,9,163,Moyenne
+shrimp,143,30,10,183,105,22,10,137,Moyenne
+butter,143,29,20,192,139,29,20,188,Moyenne
+mayonaise,134,43,19,196,131,43,19,193,Moyenne
+broccoli,133,45,20,198,133,45,20,198,Moyenne
+garlic,155,52,20,227,99,35,15,149,Moyenne
+sausage,164,45,28,237,157,44,27,228,Moyenne
+onion,173,48,32,253,90,23,18,131,Moyenne
+almond,201,59,37,297,66,15,9,90,Moyenne
+lemon,219,61,25,305,192,56,23,271,Bonne
+pear,231,71,17,319,139,39,11,189,Bonne
+corn,221,84,34,339,133,50,17,200,Bonne
+grated_cheese,252,66,26,344,211,57,24,292,Bonne
+bread,244,67,34,345,232,67,34,333,Bonne
+avocado,224,84,42,350,146,61,24,231,Bonne
+pineapple,284,77,39,400,229,65,34,328,Bonne
+jam,377,78,42,497,221,48,27,296,Bonne
+tomatosauce,341,103,62,506,281,84,46,411,Bonne
+carrot,381,103,40,524,229,59,25,313,Bonne
+bellpepper,411,123,38,572,248,74,28,350,Bonne
+cheese,454,123,56,633,377,101,48,526,Bonne
+milk,516,157,89,762,385,119,65,569,Élevée
+egg,555,151,77,783,225,57,30,312,Élevée
+cucumber,634,165,84,883,272,72,32,376,Élevée
+orange,655,196,92,943,199,64,29,292,Élevée
+banana,755,241,91,1087,311,101,43,455,Élevée
+apple,1037,298,110,1445,394,112,46,552,Élevée
+yogurt,1212,334,185,1731,558,158,73,789,Élevée
+tomato,1493,371,184,2048,546,129,69,744,Élevée
