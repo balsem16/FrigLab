@@ -106,12 +106,14 @@ function Profile() {
 
       if (storedUser) {
         try {
+          const parsed = JSON.parse(storedUser);
           localStorage.setItem(
             "user",
-            JSON.stringify({
-              ...JSON.parse(storedUser),
-              ...response.data,
-            })
+            JSON.stringify(
+              typeof parsed === "string"
+                ? response.data.username
+                : { ...parsed, ...response.data }
+            )
           );
         } catch {
           localStorage.setItem(

@@ -25,8 +25,14 @@ function Login({ onLogin }) {
 
       localStorage.setItem("access", response.data.access);
       localStorage.setItem("refresh", response.data.refresh);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-      localStorage.setItem("isAuthenticated", "true");
+      const user = response.data.user;
+
+localStorage.setItem(
+  "user",
+  JSON.stringify(user || { username, is_staff: false })
+);
+
+localStorage.setItem("isAuthenticated", "true");
 
       if (onLogin) {
         onLogin();

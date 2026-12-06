@@ -1,97 +1,224 @@
-import React from "react";
+
+import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
+import api from "../services/api";
 import "./Dashboard.css";
 
-const weeklyConsumption = [
-  { day: "Lun", value: 62 },
-  { day: "Mar", value: 78 },
-  { day: "Mer", value: 48 },
-  { day: "Jeu", value: 88 },
-  { day: "Ven", value: 66 },
-  { day: "Sam", value: 95 },
-  { day: "Dim", value: 55 },
-];
-
 const Dashboard = () => {
-  // Données de démonstration : elles seront remplacées par les données de l'API.
-  const stats = [
-    { icon: "▦", label: "Ingrédients disponibles", value: "18", note: "Dans votre réfrigérateur", tone: "green" },
-    { icon: "◷", label: "Bientôt périmés", value: "3", note: "À utiliser rapidement", tone: "orange" },
-    { icon: "♧", label: "Recettes proposées", value: "3", note: "Selon votre inventaire", tone: "purple" },
-    { icon: "€", label: "Économies estimées", value: "24,50 €", note: "Ce mois-ci", tone: "blue" },
-  ];
+  const [ingredients, setIngredients] = useState([]);
+  const [expiring, setExpiring] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const nutrition = [
-    { label: "Énergie", current: 1450, target: 2000, unit: "kcal", color: "nutrition-green" },
-    { label: "Protéines", current: 72, target: 100, unit: "g", color: "nutrition-blue" },
-    { label: "Glucides", current: 165, target: 250, unit: "g", color: "nutrition-purple" },
-    { label: "Lipides", current: 48, target: 70, unit: "g", color: "nutrition-orange" },
+  useEffect(() => {
+    const loadDashboard = async () => {
+      try {
+        const [ingredientsResponse, expiringResponse] = await Promise.all([
+          api.get("ingredients/"),
+          api.get("ingredients/expiring/"),
+        ]);
+
+        const allIngredients = ingredientsResponse.data;
+        const expiringIngredients = expiringResponse.data;
+
+        setIngredients(
+          Array.isArray(allIngredients)
+            ? allIngredients
+            : allIngredients.results || []
+        );
+
+        setExpiring(
+          Array.isArray(expiringIngredients)
+            ? expiringIngredients
+            : expiringIngredients.results || []
+        );
+      } catch (err) {
+        console.error("Dashboard error:", err);
+        setError("Impossible de charger les données. Vérifiez votre connexion.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadDashboard();
+  }, []);
+
+  const getExpirationLabel = (date) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const expiration = new Date(date + "T00:00:00");
+    const difference = Math.round(
+      (expiration - today) / (1000 * 60 * 60 * 24)
+    );
+
+    if (difference === 0) return "Aujourd'hui";
+    if (difference === 1) return "Demain";
+    return `Dans ${difference} jours`;
+  };
+
+  const getCategoryIcon = (category) => {
+    const icons = {
+      fruits: "🍎",
+      vegetables: "🥬",
+      dairy: "🥛",
+      meat: "🥩",
+      fish: "🐟",
+      grains: "🌾",
+      other: "🍽️",
+    };
+
+    return icons[category] || "🍽️";
+  };
+
+  const stats = [
+    {
+      icon: "▦",
+      label: "Ingrédients disponibles",
+      value: ingredients.length,
+      note: "Dans votre réfrigérateur",
+      tone: "green",
+    },
+    {
+      icon: "◷",
+      label: "Bientôt périmés",
+      value: expiring.length,
+      note: "À utiliser rapidement",
+      tone: "orange",
+    },
+    {
+      icon: "♧",
+      label: "Recettes proposées",
+      value: "À venir",
+      note: "Recommandations IA",
+      tone: "purple",
+    },
+    {
+      icon: "€",
+      label: "Économies estimées",
+      value: "—",
+      note: "Calcul à implémenter",
+      tone: "blue",
+    },
   ];
 
   return (
     <div className="refrigerator-layout">
       <Sidebar />
+
       <div className="main-wrapper">
         <Navbar />
+
         <main className="main-content dashboard-page">
+
           <div className="dashboard-heading">
             <div>
               <p className="dashboard-eyebrow">VOTRE ESPACE</p>
-              <h1>Bonjour ! <span>Bienvenue sur Frig'Lab</span></h1>
+              <h1>
+                Bonjour ! <span>Bienvenue sur Frig'Lab</span>
+              </h1>
               <p className="dashboard-subtitle">
-                Voici un aperçu de votre réfrigérateur et de votre suivi nutritionnel.
+                Voici un aperçu réel de votre réfrigérateur.
               </p>
             </div>
+
             <div className="dashboard-date">
               <span className="date-dot" />
               Tableau de bord
             </div>
           </div>
 
-          <section className="dashboard-stats-grid" aria-label="Résumé">
+          {error && (
+            <div className="dashboard-info-note">
+              <span>!</span>
+              <p>{error}</p>
+            </div>
+          )}
+
+          <section className="dashboard-stats-grid">
             {stats.map((item) => (
               <article className="dashboard-stat-card" key={item.label}>
-                <div className={`dashboard-stat-icon ${item.tone}`}>{item.icon}</div>
-                <div className="dashboard-stat-label">{item.label}</div>
-                <div className="dashboard-stat-value">{item.value}</div>
-                <div className="dashboard-stat-note">{item.note}</div>
+                <div className={`dashboard-stat-icon ${item.tone}`}>
+                  {item.icon}
+                </div>
+
+                <div className="dashboard-stat-label">
+                  {item.label}
+                </div>
+
+                <div className="dashboard-stat-value">
+                  {loading ? "..." : item.value}
+                </div>
+
+                <div className="dashboard-stat-note">
+                  {item.note}
+                </div>
               </article>
             ))}
           </section>
 
           <section className="dashboard-main-grid">
+
             <article className="dashboard-panel nutrition-panel">
               <div className="dashboard-panel-header">
                 <div>
-                  <p className="dashboard-eyebrow">SUIVI QUOTIDIEN</p>
-                  <h2>Votre nutrition aujourd'hui</h2>
+                  <p className="dashboard-eyebrow">VOTRE INVENTAIRE</p>
+                  <h2>Résumé de votre réfrigérateur</h2>
                 </div>
-                <span className="dashboard-small-pill">Aujourd'hui</span>
               </div>
+
               <p className="dashboard-panel-description">
-                Comparaison de vos apports avec vos objectifs nutritionnels.
+                Répartition réelle de vos ingrédients par catégorie.
               </p>
+
               <div className="nutrition-progress-list">
-                {nutrition.map((item) => {
-                  const percent = Math.min(100, Math.round((item.current / item.target) * 100));
-                  return (
-                    <div className="nutrition-progress-item" key={item.label}>
+                {loading ? (
+                  <p>Chargement des ingrédients...</p>
+                ) : ingredients.length === 0 ? (
+                  <p>Aucun ingrédient enregistré.</p>
+                ) : (
+                  Object.entries(
+                    ingredients.reduce((groups, item) => {
+                      const category = item.category || "other";
+                      groups[category] = (groups[category] || 0) + 1;
+                      return groups;
+                    }, {})
+                  ).map(([category, count]) => (
+                    <div
+                      className="nutrition-progress-item"
+                      key={category}
+                    >
                       <div className="nutrition-progress-top">
-                        <span>{item.label}</span>
-                        <strong>{item.current.toLocaleString("fr-FR")} / {item.target} {item.unit}</strong>
+                        <span>
+                          {getCategoryIcon(category)} {category}
+                        </span>
+                        <strong>{count} ingrédient(s)</strong>
                       </div>
+
                       <div className="nutrition-track">
-                        <div className={`nutrition-fill ${item.color}`} style={{ width: `${percent}%` }} />
+                        <div
+                          className="nutrition-fill nutrition-green"
+                          style={{
+                            width: `${(count / ingredients.length) * 100}%`,
+                          }}
+                        />
                       </div>
-                      <div className="nutrition-percent">{percent}% de l'objectif</div>
+
+                      <div className="nutrition-percent">
+                        {Math.round((count / ingredients.length) * 100)}%
+                      </div>
                     </div>
-                  );
-                })}
+                  ))
+                )}
               </div>
+
               <div className="dashboard-info-note">
                 <span>i</span>
-                <p>Les valeurs affichées sont des exemples. Le suivi réel dépendra de votre profil nutritionnel et des repas enregistrés.</p>
+                <p>
+                  Les catégories sont calculées à partir des ingrédients
+                  enregistrés dans votre compte.
+                </p>
               </div>
             </article>
 
@@ -101,68 +228,66 @@ const Dashboard = () => {
                   <p className="dashboard-eyebrow">À SURVEILLER</p>
                   <h2>Dates de péremption</h2>
                 </div>
-                <span className="expiration-count">3</span>
+
+                <span className="expiration-count">
+                  {loading ? "..." : expiring.length}
+                </span>
               </div>
-              <p className="dashboard-panel-description">Pensez à utiliser ces ingrédients prochainement.</p>
+
+              <p className="dashboard-panel-description">
+                Ingrédients qui expirent dans les trois prochains jours.
+              </p>
+
               <div className="expiration-list">
-                <div className="expiration-item">
-                  <div className="expiration-food-icon">🥛</div>
-                  <div className="expiration-food-info"><strong>Lait</strong><span>Quantité : 1 L</span></div>
-                  <span className="expiration-tag urgent">Aujourd'hui</span>
-                </div>
-                <div className="expiration-item">
-                  <div className="expiration-food-icon">🥬</div>
-                  <div className="expiration-food-info"><strong>Salade</strong><span>Quantité : 1 pièce</span></div>
-                  <span className="expiration-tag soon">Demain</span>
-                </div>
-                <div className="expiration-item">
-                  <div className="expiration-food-icon">🍅</div>
-                  <div className="expiration-food-info"><strong>Tomates</strong><span>Quantité : 500 g</span></div>
-                  <span className="expiration-tag soon">Dans 2 jours</span>
-                </div>
-              </div>
-              <a className="dashboard-text-link" href="/ingredients">Consulter les ingrédients <span>→</span></a>
-            </article>
-          </section>
+                {loading ? (
+                  <p>Chargement...</p>
+                ) : expiring.length === 0 ? (
+                  <p>Aucun ingrédient proche de sa date de péremption.</p>
+                ) : (
+                  expiring.map((item) => (
+                    <div className="expiration-item" key={item.id}>
+                      <div className="expiration-food-icon">
+                        {getCategoryIcon(item.category)}
+                      </div>
 
-          <section className="dashboard-bottom-grid">
-            <article className="dashboard-panel consumption-panel">
-              <div className="dashboard-panel-header">
-                <div>
-                  <p className="dashboard-eyebrow">VOTRE ACTIVITÉ</p>
-                  <h2>Suivi nutritionnel</h2>
-                </div>
-                <span className="dashboard-small-pill">7 derniers jours</span>
-              </div>
-              <p className="dashboard-panel-description">Aperçu illustratif de votre activité alimentaire.</p>
-              <div className="weekly-chart" role="img" aria-label="Graphique de démonstration sur sept jours">
-                {weeklyConsumption.map((item) => (
-                  <div className="weekly-chart-column" key={item.day}>
-                    <div className="weekly-chart-bar-wrap">
-                      <div className="weekly-chart-bar" style={{ height: `${item.value}%` }} />
+                      <div className="expiration-food-info">
+                        <strong>{item.name}</strong>
+                        <span>
+                          Quantité : {item.quantity} {item.unit}
+                        </span>
+                      </div>
+
+                      <span
+                        className={`expiration-tag ${
+                          getExpirationLabel(item.expiration_date) ===
+                          "Aujourd'hui"
+                            ? "urgent"
+                            : "soon"
+                        }`}
+                      >
+                        {getExpirationLabel(item.expiration_date)}
+                      </span>
                     </div>
-                    <span>{item.day}</span>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
+
+              <a
+                className="dashboard-text-link"
+                href="/ingredients"
+              >
+                Consulter les ingrédients <span>→</span>
+              </a>
             </article>
 
-            <article className="dashboard-impact-card">
-              <div className="impact-leaf">✳</div>
-              <p className="dashboard-eyebrow">VOTRE IMPACT</p>
-              <h2>Chaque ingrédient compte.</h2>
-              <p>Suivez les économies réalisées et les déchets alimentaires évités grâce à une meilleure gestion de votre réfrigérateur.</p>
-              <div className="impact-metrics">
-                <div><strong>2,4 kg</strong><span>Déchets évités*</span></div>
-                <div><strong>24,50 €</strong><span>Économies*</span></div>
-              </div>
-              <small>* Valeurs de démonstration.</small>
-            </article>
           </section>
 
           <div className="dashboard-footer-note">
-            Les données présentées sur cette page sont provisoires et servent à illustrer l'interface.
+            Les statistiques d'inventaire proviennent de votre base
+            de données. Les recettes, économies et données nutritionnelles
+            seront intégrées dans les prochaines étapes.
           </div>
+
         </main>
       </div>
     </div>

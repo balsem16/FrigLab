@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
-import "./Register.css";
+import "./Recipes.css";
 
 function Register() {
   const [username, setUsername] = useState("");

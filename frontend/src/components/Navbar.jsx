@@ -1,9 +1,24 @@
 
-import React from "react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Navbar.css";
 
 function Navbar() {
-  const username = localStorage.getItem("user");
+  const navigate = useNavigate();
+  const [showNotifications, setShowNotifications] = useState(false);
+  const storedUser = localStorage.getItem("user");
+  let username = "User";
+
+  if (storedUser) {
+    try {
+      const parsed = JSON.parse(storedUser);
+      username = typeof parsed === "string"
+        ? parsed
+        : parsed?.username || "User";
+    } catch {
+      username = storedUser;
+    }
+  }
 
   return (
     <nav className="navbar">
@@ -13,17 +28,35 @@ function Navbar() {
       </div>
 
       <div className="navbar-right">
-        <button className="notification-btn" title="Notifications">
-          <span>🔔</span>
-        </button>
+        <div className="navbar-notifications">
+          <button
+            className="notification-btn"
+            title="Notifications"
+            type="button"
+            aria-expanded={showNotifications}
+            onClick={() => setShowNotifications((current) => !current)}
+          >
+            <span>🔔</span>
+          </button>
+          {showNotifications && (
+            <div className="notification-popover" role="status">
+              Aucun nouveau message.
+            </div>
+          )}
+        </div>
 
-        <div className="navbar-profile">
+        <button
+          type="button"
+          className="navbar-profile"
+          onClick={() => navigate("/profile")}
+          aria-label="Ouvrir le profil"
+        >
           <div className="profile-avatar">👤</div>
           <div className="profile-info">
             <strong>{username || "User"}</strong>
             <span>My Account</span>
           </div>
-        </div>
+        </button>
       </div>
     </nav>
   );

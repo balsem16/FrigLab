@@ -1,11 +1,15 @@
 
-import React from "react";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import "./Sidebar.css";
 
 function Sidebar() {
   const location = useLocation();
   const navigate = useNavigate();
+  const storedUser = JSON.parse(
+  localStorage.getItem("user") || "{}"
+);
+
+const isAdmin = storedUser.is_staff === true;
 
   const handleLogout = () => {
     localStorage.removeItem("access");
@@ -18,12 +22,15 @@ function Sidebar() {
   };
 
   const links = [
-    { name: "Dashboard", icon: "📊", path: "/dashboard" },
-    { name: "Ingredients", icon: "🥬", path: "/ingredients" },
-    { name: "Recipes", icon: "🍲", path: "/recipes" },
-    { name: "Shopping List", icon: "🛒", path: "/shopping-list" },
-    { name: "Profile", icon: "👤", path: "/profile" },
-  ];
+  { name: "Dashboard", icon: "📊", path: "/dashboard" },
+  { name: "Ingredients", icon: "🥬", path: "/ingredients" },
+  { name: "Recipes", icon: "🍲", path: "/recipes" },
+  { name: "Shopping List", icon: "🛒", path: "/shopping-list" },
+  { name: "Profile", icon: "👤", path: "/profile" },
+  ...(isAdmin
+    ? [{ name: "Admin Dashboard", icon: "🛡️", path: "/admin-dashboard" }]
+    : []),
+];
 
   return (
     <aside className="sidebar">

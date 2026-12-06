@@ -51,25 +51,3 @@ Thumbs.db
 
 # Nested cloned repository
 /FrigLab/
-
-# YOLO training and validation outputs
-/runs/
-
-# Dataset review files
-/review_*/
-
-# Temporary dataset scripts
-review_*.py
-add_missing_mustard.py
-check_mustard.py
-merge_ketchup_classes.py
-verify_dataset.py
-
-# Model backup
-ingredients/ai/weights/best_backup_before_bbox_v1.pt
-
-# Prediction outputs and evaluation files
-/predict-*/
-*_all_classes.jpg
-*_comparison.jpg
-all_classes_results.csv

@@ -40,6 +40,24 @@
   gap: 25px;
 }
 
+.navbar-notifications {
+  position: relative;
+}
+
+.notification-popover {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  width: 210px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #e3ebe5;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(33, 77, 59, 0.12);
+  color: #557064;
+  font-size: 13px;
+}
+
 /* NOTIFICATIONS */
 .notification-btn {
   width: 42px;
@@ -66,6 +84,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
 }
 
 .profile-avatar {

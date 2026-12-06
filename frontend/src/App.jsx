@@ -14,6 +14,7 @@ import ShoppingList from "./pages/ShoppingList";
 import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
 import Recipes from "./pages/Recipes";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(
@@ -106,6 +107,17 @@ function App() {
             isLoggedIn
               ? <Profile />
               : <Navigate to="/login" replace />
+          }
+        />
+
+        {/* ADMIN DASHBOARD */}
+        <Route
+          path="/admin-dashboard"
+          element={
+            isLoggedIn &&
+            JSON.parse(localStorage.getItem("user") || "{}").is_staff === true
+              ? <AdminDashboard />
+              : <Navigate to="/ingredients" replace />
           }
         />
 

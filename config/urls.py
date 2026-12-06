@@ -3,15 +3,19 @@ from django.contrib import admin
 from django.urls import path, include
 
 from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
     TokenRefreshView,
 )
 
 from accounts.views import (
     RegisterView,
+    LoginView,
     ProfileView,
     ChangePasswordView,
-    DeleteAccountView
+    DeleteAccountView,
+    AdminDashboardView,
+    AdminUsersView,
+    AdminUserStatusView,
+    AdminDeleteUserView
 )
 
 
@@ -27,7 +31,7 @@ urlpatterns = [
 
     path(
         'api/accounts/login/',
-        TokenObtainPairView.as_view(),
+        LoginView.as_view(),
         name='token_obtain_pair'
     ),
 
@@ -58,6 +62,30 @@ urlpatterns = [
         name='delete-account'
     ),
 
+     path(
+        'api/accounts/admin/dashboard/',
+        AdminDashboardView.as_view(),
+        name='admin-dashboard'
+    ),
+
+    path(
+    'api/accounts/admin/users/',
+    AdminUsersView.as_view(),
+    name='admin-users'
+),
+
+    path(
+        'api/accounts/admin/users/<int:user_id>/status/',
+        AdminUserStatusView.as_view(),
+        name='admin-user-status'
+    ),
+
+    path(
+        'api/accounts/admin/users/<int:user_id>/delete/',
+        AdminDeleteUserView.as_view(),
+        name='admin-delete-user'
+    ),
+
     # INGREDIENTS
     path(
         'api/ingredients/',
@@ -75,6 +103,8 @@ urlpatterns = [
         'api/',
         include('shopping.urls')
     ),
+
+    
 ]
 
 

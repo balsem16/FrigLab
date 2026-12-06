@@ -32,9 +32,10 @@ class ProfileSerializer(serializers.ModelSerializer):
             'username',
             'first_name',
             'last_name',
-            'email'
+            'email',
+            'is_staff'
         ]
-        read_only_fields = ['id']
+        read_only_fields = ['id',  'is_staff']
 
 
 class ChangePasswordSerializer(serializers.Serializer):
